@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism Agent Reference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f5f3;
+    color: #1a1a1a;
+    padding: 40px 24px;
+    max-width: 780px;
+    margin: 0 auto;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  header {
+    margin-bottom: 24px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .changelog {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #e8e8e5;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .changelog-latest {
+    padding: 16px 20px;
+  }
+
+  .changelog-latest-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .changelog-badge {
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .changelog-date {
+    font-size: 12px;
+    color: #aaa;
+  }
+
+  .changelog-latest ul {
+    padding-left: 16px;
+    font-size: 13.5px;
+    color: #333;
+  }
+
+  .changelog-latest ul li {
+    padding: 2px 0;
+  }
+
+  .changelog details {
+    border-top: 1px solid #f0f0ee;
+  }
+
+  .changelog details summary {
+    padding: 10px 20px;
+    font-size: 12px;
+    color: #aaa;
+  }
+
+  .changelog-old-entry {
+    padding: 12px 20px;
+    border-top: 1px solid #f0f0ee;
+  }
+
+  .changelog-old-entry .changelog-date {
+    margin-bottom: 6px;
+  }
+
+  .changelog-old-entry ul {
+    padding-left: 16px;
+    font-size: 13px;
+    color: #555;
+  }
+
+  .changelog-old-entry ul li {
+    padding: 2px 0;
+  }
+
+  header p {
+    color: #888;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .agent {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    border: 1px solid #e8e8e5;
+  }
+
+  .agent-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .agent-header h2 {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .aliases {
+    font-size: 12px;
+    color: #999;
+    font-style: italic;
+  }
+
+  .status {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .status.live { background: #e6f4ea; color: #2d7a3a; }
+  .status.pending { background: #f0f0ee; color: #888; }
+
+  .tagline {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #aaa;
+    margin-bottom: 8px;
+  }
+
+  .prompts {
+    margin-bottom: 20px;
+  }
+
+  .prompt-item {
+    background: #f8f8f6;
+    border-left: 3px solid #d0d0cc;
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    font-size: 13.5px;
+  }
+
+  .prompt-item code {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 13px;
+    color: #2a2a2a;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .prompt-item .follow-up {
+    font-size: 12px;
+    color: #888;
+    margin-top: 3px;
+  }
+
+  .prompt-item .note {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 3px;
+    font-style: italic;
+  }
+
+  .watchouts {
+    margin-bottom: 4px;
+  }
+
+  .watchout-item {
+    display: flex;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #444;
+    padding: 5px 0;
+    border-bottom: 1px solid #f0f0ee;
+    align-items: flex-start;
+  }
+
+  .watchout-item:last-child { border-bottom: none; }
+
+  .watchout-item::before {
+    content: "⚠";
+    font-size: 12px;
+    color: #d4a017;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  details {
+    margin-top: 16px;
+  }
+
+  summary {
+    font-size: 13px;
+    color: #666;
+    cursor: pointer;
+    user-select: none;
+    padding: 6px 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::before {
+    content: "›";
+    font-size: 16px;
+    color: #bbb;
+    transition: transform 0.15s;
+    display: inline-block;
+  }
+
+  details[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  .flow-steps {
+    margin-top: 10px;
+    counter-reset: step;
+  }
+
+  .flow-step {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0ee;
+    align-items: flex-start;
+    font-size: 13.5px;
+  }
+
+  .flow-step:last-child { border-bottom: none; }
+
+  .step-num {
+    background: #eee;
+    color: #888;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .screen-list {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .screen-tag {
+    background: #f0f0ee;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 12px;
+    color: #555;
+  }
+
+  .divider {
+    height: 1px;
+    background: #f0f0ee;
+    margin: 16px 0;
+  }
+
+  .dim { color: #aaa; font-style: italic; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Prism Agent Reference</h1>
+  <p>SE use only</p>
+</header>
+
+<div class="changelog">
+  <div class="changelog-latest">
+    <div class="changelog-latest-header">
+      <span class="changelog-badge">Latest</span>
+      <span class="changelog-date">June 9, 2025</span>
+    </div>
+    <ul>
+      <li>Ask Prophet 21: Customer Statements reprint is broken — permission error no matter what, don't demo</li>
+      <li>Ask Prophet 21: reprinting only works for Approved PO forms — unapproved don't count</li>
+      <li>Ask Prophet 21: clarified 26.1 setup — make yourself Prism admin in User Maintenance &gt; App Security, re-log in, then set permissions in the new Prism User Maintenance screen</li>
+    </ul>
+  </div>
+
+  <details>
+    <summary>Older updates</summary>
+    <div class="changelog-old-entry">
+      <div class="changelog-date">June 9, 2025 — initial version</div>
+      <ul>
+        <li>Business Rule Agent: added page refresh workaround for screen-switching timing issue</li>
+        <li>Business Rule Agent: clarified converter vs validator reliability</li>
+        <li>Business Rule Agent: noted occasional misrouting to Knowledge Assistant</li>
+        <li>Analyze from Data: updated routing behavior for file uploads</li>
+        <li>Ask Prophet 21: added forms reprinting, item availability, and pricing (26.1 only)</li>
+        <li>Knowledge Assistant: moved to main Prism chat in 26.1</li>
+      </ul>
+    </div>
+  </details>
+</div>
+
+<!-- ASK PROPHET 21 -->
+<div class="agent">
+  <div class="agent-header">
+    <h2>Ask Prophet 21</h2>
+    <span class="aliases">Data Retrieval Agent</span>
+    <span class="status live">Live</span>
+  </div>
+  <p class="tagline">Natural language data retrieval from P21. Works with Report Studio. Three newer capabilities require 26.1 + permission setup.</p>
+
+  <div class="divider"></div>
+
+  <div class="prompts">
+    <div class="section-label">Prompts</div>
+
+    <div class="prompt-item">
+      <code>"Show me all customers who haven't ordered in the last 60 days"</code>
+      <div class="follow-up">→ follow up: "Add sales rep name"</div>
+    </div>
+
+    <div class="prompt-item">
+      <code>"Show me unapproved POs, newest first"</code>
+      <div class="follow-up">→ follow up: "Approve PO [number]"</div>
+      <div class="note">Use newest first — older POs may fail. Also works with sales orders.</div>
+    </div>
+
+    <div class="prompt-item">
+      <code>"What is the availability of item [XXX]?"</code>
+    </div>
+
+    <div class="prompt-item">
+      <code>"Reprint [form type] for [order/invoice]"</code>
+      <div class="note">26.1 only. Must be a reprint — doc has to have been printed at least once already. Only works for Approved PO forms — unapproved forms don't work. Customer Statements do not work regardless of permissions.</div>
+    </div>
+
+    <div class="prompt-item">
+      <code>"What is the pricing for item [XXX] for customer [XXX]?"</code>
+      <div class="note">26.1 only. Works in some systems, not others — haven't found a reliable combo yet. If you crack it, share it.</div>
+    </div>
+  </div>
+
+  <div class="watchouts">
+    <div class="section-label">Watch out for</div>
+    <div class="watchout-item">Forms reprinting, item availability, and pricing are 26.1 only. To enable: go to User Maintenance &gt; App Security and make yourself a Prism admin, then re-log in to P21. You'll get a new screen called "Prism User Maintenance" where you can enable these capabilities per user. SE14 already has this configured.</div>
+    <div class="watchout-item">Customer Statements do not reprint — throws a permission error no matter what you do. Don't demo this one.</div>
+    <div class="watchout-item">The information button won't show a Report Studio query for the newer capabilities — that's expected.</div>
+  </div>
+</div>
+
+<!-- KNOWLEDGE ASSISTANT -->
+<div class="agent">
+  <div class="agent-header">
+    <h2>Knowledge Assistant</h2>
+    <span class="status live">Live</span>
+  </div>
+  <p class="tagline">Answers how-to and feature questions about P21. Good for showing customers how fast someone can learn a workflow.</p>
+
+  <div class="divider"></div>
+
+  <div class="prompts">
+    <div class="section-label">Prompts</div>
+    <div class="prompt-item"><code>"Help me increase profit margin"</code></div>
+    <div class="prompt-item"><code>"How do I add a bin?"</code></div>
+  </div>
+
+  <div class="watchouts">
+    <div class="section-label">Watch out for</div>
+    <div class="watchout-item">Moved out of the helpdesk area in 26.1 — now lives in the main Prism chat. You may need to explicitly select it.</div>
+    <div class="watchout-item">Links in responses can be broken depending on the system. Test before demoing live — works fine in some environments.</div>
+  </div>
+</div>
+
+<!-- ANALYZE FROM DATA -->
+<div class="agent">
+  <div class="agent-header">
+    <h2>Analyze from Data</h2>
+    <span class="aliases">Reasoning Agent &middot; Analysis Agent &middot; Multimodal Agent</span>
+    <span class="status live">Live</span>
+  </div>
+  <p class="tagline">Analyzes uploaded screenshots or Excel files and surfaces insights, trends, and recommendations.</p>
+
+  <div class="divider"></div>
+
+  <div class="prompts">
+    <div class="section-label">Prompts</div>
+    <div class="prompt-item">
+      <code>Drop in a dashboard screenshot → "Any patterns?"</code>
+      <div class="note">People are used to "What should I focus on?" or "Anything to focus on today?" — that phrasing may not route correctly right now. Try "Any patterns?" or "Any concerns?" — these may help, but test before you demo.</div>
+    </div>
+    <div class="prompt-item">
+      <code>Right-click table → Download as Excel → drop in → "How is usage trending for this item?"</code>
+      <div class="note">Excel gives it more data than a screenshot — better output.</div>
+    </div>
+  </div>
+
+  <div class="watchouts">
+    <div class="section-label">Watch out for</div>
+    <div class="watchout-item">Uploading a file no longer auto-routes here. Use language that signals analysis — "any patterns?", "any concerns?" — so it routes correctly.</div>
+    <div class="watchout-item">This is temporary. The plan is for it to fall back to this agent by default when nothing else matches, which should restore old prompts.</div>
+    <div class="watchout-item">Prompt sensitivity is real — if something stops working, just rephrase it.</div>
+  </div>
+</div>
+
+<!-- BUSINESS RULE CREATION -->
+<div class="agent">
+  <div class="agent-header">
+    <h2>Business Rule Creation Agent</h2>
+    <span class="status live">Live</span>
+  </div>
+  <p class="tagline">Guides users through building C# business rules via conversation — no coding required. Big value for customers who have the module but no developer.</p>
+
+  <div class="watchouts" style="margin-bottom: 16px;">
+    <div class="section-label">Watch out for</div>
+    <div class="watchout-item">You must be on the target screen before you start.</div>
+    <div class="watchout-item">Let it generate and show the code — that's the money moment. Stop before the deployment step, which is currently broken. You can speak to what it will do, just don't try to execute it live.</div>
+    <div class="watchout-item">Both rule types work. Converter has been a bit more reliable — validator failed once, but generally works fine.</div>
+    <div class="watchout-item">If you switch to a screen and open Prism too quickly, it may think you're still on the home screen and refuse to write a rule. Closing and reopening Prism won't fix it — you need to do a full page refresh.</div>
+    <div class="watchout-item">Occasionally routes to the Knowledge Assistant instead. If it happens, just rephrase and try again — it's rare.</div>
+    <div class="watchout-item">Single-row rules only. Two rule types only: Converter and Validator. 17 supported screens only.</div>
+  </div>
+
+  <details>
+    <summary>Example prompt + multi-step flow</summary>
+    <div style="margin-top: 12px;">
+      <div class="prompt-item" style="margin-bottom: 14px;">
+        <code>"Write a business rule to set Order Priority to Hot Pick if the shipping route on the order is the next day. For example, if shipping route on an order is WED and today is Tuesday, set order type priority to Hot Pick."</code>
+        <div class="note">Run this from the Order Entry screen.</div>
+      </div>
+
+      <div class="section-label">Happy path through the questions</div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="step-num">1</div><div>Say <strong>"continue"</strong></div></div>
+        <div class="flow-step"><div class="step-num">2</div><div>Say <strong>"continue"</strong> — it phrases the question differently but just continue anyway</div></div>
+        <div class="flow-step"><div class="step-num">3</div><div>Rule type → <strong>Converter</strong></div></div>
+        <div class="flow-step"><div class="step-num">4</div><div>Trigger type → <strong>On Field Edit</strong></div></div>
+        <div class="flow-step"><div class="step-num">5</div><div>Trigger field → <strong>order_priority_uid</strong></div></div>
+        <div class="flow-step"><div class="step-num">6</div><div>Screen → <strong>OE</strong></div></div>
+      </div>
+      <p style="margin-top: 10px;" class="dim">These selections work for this specific example. If you need the rule to actually make sense for a different scenario, pick your own answers. But if you just want a safe path for the demo, this one holds up.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Supported screens (17)</summary>
+    <div class="screen-list">
+      <span class="screen-tag">Assembly Maintenance</span>
+      <span class="screen-tag">Contact Maintenance</span>
+      <span class="screen-tag">Customer Maintenance</span>
+      <span class="screen-tag">Customer Part Number</span>
+      <span class="screen-tag">Direct Ship Confirmation</span>
+      <span class="screen-tag">Item Maintenance</span>
+      <span class="screen-tag">Job Control Maintenance</span>
+      <span class="screen-tag">Job Maintenance</span>
+      <span class="screen-tag">Order Entry</span>
+      <span class="screen-tag">Production Order Entry</span>
+      <span class="screen-tag">Purchase Order Receipt</span>
+      <span class="screen-tag">Sales Rep Quota Maintenance</span>
+      <span class="screen-tag">Ship To Maintenance</span>
+      <span class="screen-tag">Shipping</span>
+      <span class="screen-tag">Task Maintenance</span>
+      <span class="screen-tag">Transfer Shipping</span>
+      <span class="screen-tag">Vendor Invoice Manual Entry</span>
+    </div>
+  </details>
+</div>
+
+<!-- ECM -->
+<div class="agent">
+  <div class="agent-header">
+    <h2>ECM Agent</h2>
+    <span class="status pending">No access yet</span>
+  </div>
+  <p class="tagline">Ask questions about any document in ECM as if it were an expert on that document. Open-ended and flexible.</p>
+  <p class="dim">Not configured in our system yet — can speak to it at a high level.</p>
+</div>
+
+<!-- QUICK SHIP -->
+<div class="agent">
+  <div class="agent-header">
+    <h2>Quick Ship Agent</h2>
+    <span class="status pending">No access yet</span>
+  </div>
+  <p class="tagline">Shipping-specific data retrieval. Similar to Ask Prophet 21 but more limited — some things don't work.</p>
+  <p class="dim">Not configured in our system yet — can speak to it at a high level.</p>
+</div>
+
+</body>
+</html>
